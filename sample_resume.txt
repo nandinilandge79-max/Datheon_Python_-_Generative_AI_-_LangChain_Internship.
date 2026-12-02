@@ -1,0 +1,23 @@
+Aarav Sharma
+Email: aarav.sharma@example.com
+Phone: +91-9876543210
+Location: Pune, Maharashtra, India
+
+PROFESSIONAL SUMMARY
+Computer Science & Engineering graduate with 2.5 years of hands-on experience in Python backend development, REST APIs, and applied machine learning pipelines.
+
+EDUCATION
+- B.Tech in Computer Science and Engineering (AI & ML), Pune Institute of Computer Technology, 2024 | CGPA: 8.9/10
+- Higher Secondary Certificate (12th), Fergusson College, Pune, 2020
+
+TECHNICAL SKILLS
+Python, FastAPI, Pydantic, Google Gemini API, SQL, PostgreSQL, Docker, Git, Scikit-learn, Pandas, Linux
+
+WORK EXPERIENCE
+1. Junior ML Engineer | TechNova Analytics Pvt. Ltd. | Jan 2025 - Present
+- Built automated document parsing and data validation microservices using Python and Pydantic.
+- Integrated LLM-based text classification APIs and reduced manual data entry time.
+
+2. Software Engineering Intern | CloudBridge Solutions | Jun 2023 - Dec 2023
+- Developed RESTful endpoints in FastAPI and wrote unit tests using pytest.
+- Automated ETL scripts to clean and export structured JSON reports.

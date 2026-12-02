@@ -1,0 +1,27 @@
+TAX INVOICE
+
+Invoice Number: INV-2026-0418
+Invoice Date: 2026-11-28
+Currency: INR
+
+Seller Details:
+Name: Vertex Cloud Services Pvt. Ltd.
+Address: 402 Cyber Park, Baner Road, Pune, Maharashtra 411045
+Email: billing@vertexcloud.example.com
+Tax ID: 27AABCV1234F1Z5
+
+Buyer Details:
+Name: Horizon AI Labs
+Address: 18 Indiranagar 100 Feet Road, Bengaluru, Karnataka 560038
+Email: accounts@horizonai.example.com
+Tax ID: 29AADCH5678K1Z2
+
+Line Items:
+1. Managed GPU Compute Cluster (November 2026) - INR 38000.00
+2. Vector Database Storage & Backups - INR 7000.00
+
+Subtotal: INR 45000.00
+Tax Amount (18% GST): INR 8100.00
+Total Amount: INR 53100.00
+
+Payment Terms: Net 15 Days
