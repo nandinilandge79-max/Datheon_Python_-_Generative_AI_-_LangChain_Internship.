@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+
+# Local data (keep folders, ignore contents)
+data/*
+vectorstore/*
+!data/.gitkeep
+!vectorstore/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
