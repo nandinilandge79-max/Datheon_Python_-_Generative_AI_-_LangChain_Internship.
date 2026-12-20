@@ -1,132 +1,317 @@
-# 📄 Document-Based Question Answering System using RAG, LangChain, ChromaDB and Gemini
+# AI-Powered Document Data Extraction Pipeline
 
-Upload PDF/TXT files, ask questions in plain English, and get answers that come **only** from your documents - with the source filename and page number for every answer.
+## 1. Project Overview
 
-## Project overview
-A Retrieval-Augmented Generation (RAG) application. Documents are split into chunks, converted to embeddings, stored in ChromaDB, and the most relevant chunks are given to Google Gemini, which is instructed to answer strictly from them.
+The **AI-Powered Document Data Extraction Pipeline** is a modular Python application that converts unstructured text documents—specifically **resumes** and **invoices**—into clean, schema-validated JSON data. It integrates with the **Google Gemini API** (via the official `google-genai` SDK) for LLM-powered structured extraction and enforces strict type and constraint checking using **Pydantic**.
 
-## Problem statement
-Large language models answer fluently but can invent facts ("hallucinate") and know nothing about your private documents. Searching long PDFs by hand is slow. This project provides trustworthy, citeable answers grounded in user-provided files.
+When no API key is configured (or when running offline), the pipeline automatically switches to a clearly labeled **DEMO fallback mode** using deterministic rule-based parsing so the project can be demonstrated and tested safely without credentials.
 
-## Objectives
-- Answer questions strictly from uploaded documents.
-- Show source file + original PDF page for every answer.
-- Refuse to guess: reply *"I could not find this information in the uploaded documents."* when the answer is absent.
-- Persist embeddings so documents are not re-embedded.
+---
 
-## Features
-- Multi-file PDF/TXT upload with format validation and empty/corrupted file handling
-- Page-aware PDF loading (human-readable 1-based page numbers)
-- Configurable chunk size, overlap and top-k
-- Persistent ChromaDB store, duplicate-file detection, one-click reset
-- Strict-grounding prompt, deterministic citations built from metadata
-- Friendly handling of missing/invalid API key, API outages, rate limits, DB errors
-- Streamlit UI: chat history, clear chat, reset knowledge base
+## 2. Problem Statement
 
-## Technology stack
-Python 3 · LangChain (core, community, text-splitters) · langchain-chroma + ChromaDB · PyPDF · Google Gemini (`langchain-google-genai`) for LLM and embeddings · python-dotenv · Streamlit · pytest
+Organizations, HR teams, and finance departments receive large volumes of resumes and invoices in unstructured plain-text formats. Manually reading these documents and entering fields into databases or spreadsheets is slow, repetitive, and error-prone. Standard regular-expression scripts alone struggle with varied phrasing and layouts across real-world documents, while raw LLM outputs without validation can produce malformed JSON or incorrect data types.
 
-## RAG architecture
+---
+
+## 3. Project Objectives
+
+- Build a clean, modular Python pipeline for extracting structured fields from unstructured resumes and invoices.
+- Use parameterized, reusable prompt templates with the Google Gemini API to request structured JSON responses.
+- Validate all extracted fields (types, email format, numeric bounds, and required/optional fields) using Pydantic models.
+- Export validated records to formatted JSON files (`output/resume_output.json` and `output/invoice_output.json`).
+- Provide an offline DEMO fallback mode and automated unit tests so the system is reliable, transparent, and easy to demonstrate.
+
+---
+
+## 4. Features
+
+### Resume Data Extraction
+- Extracts candidate name, email address, and optional phone number.
+- Extracts structured education history (degree, institution, graduation year, GPA/CGPA).
+- Extracts technical skills as a cleaned list.
+- Extracts work experience entries (job title, company, duration, responsibilities).
+- Extracts total experience years (`float` with bounds validation).
+
+### Invoice Data Extraction
+- Extracts invoice number and invoice date.
+- Extracts structured seller and buyer details (name, optional address, email, and tax ID).
+- Extracts total amount, optional tax amount, and normalized currency code.
+- Enforces numeric constraints (positive total amount, non-negative tax not exceeding total).
+
+### AI Integration, Validation & CLI
+- Connects to Google Gemini via the official `google-genai` Python SDK.
+- Loads credentials securely from `.env` using `python-dotenv` (never hardcoded).
+- Clearly distinguishes `"gemini_api"` extraction from `"demo_fallback"` extraction.
+- Handles missing API keys, missing files, invalid JSON, and Pydantic `ValidationError` gracefully without crashing.
+
+---
+
+## 5. Technologies Used
+
+- **Python 3**
+- **Google Gemini API** (`google-genai`)
+- **Pydantic** (data modeling and validation)
+- **JSON** (structured output format)
+- **python-dotenv** (environment variable management)
+- **pytest / unittest** (automated testing)
+
+---
+
+## 6. Project Architecture
+
+```text
+document-data-extraction/
+│
+├── main.py                  # CLI entry point
+├── config.py                # Environment variables & path configuration
+├── requirements.txt         # Project dependencies
+├── README.md                # Project documentation
+├── .env.example             # Safe template for environment variables
+├── .gitignore               # Git ignore rules
+│
+├── models/
+│   ├── __init__.py
+│   ├── resume.py            # Pydantic models for ResumeData
+│   └── invoice.py           # Pydantic models for InvoiceData
+│
+├── extractors/
+│   ├── __init__.py
+│   ├── gemini_client.py     # Shared Google Gemini API wrapper
+│   ├── resume_extractor.py  # Resume extraction (Gemini + Demo fallback)
+│   └── invoice_extractor.py # Invoice extraction (Gemini + Demo fallback)
+│
+├── utils/
+│   ├── __init__.py
+│   ├── prompt_templates.py  # Reusable parameterized prompt templates
+│   └── json_handler.py      # File reading, JSON cleaning, and saving
+│
+├── sample_data/
+│   ├── sample_resume.txt    # Sample unstructured resume text
+│   └── sample_invoice.txt   # Sample unstructured invoice text
+│
+├── output/
+│   └── .gitkeep             # Keeps output/ directory tracked in Git
+│
+└── tests/
+    ├── __init__.py
+    └── test_validation.py   # Validation, optional fields, and JSON tests
 ```
-Upload -> Loader (per-page Documents + metadata) -> Splitter (chunks keep metadata)
-      -> Embeddings (Gemini) -> ChromaDB (persisted in ./vectorstore)
 
-Question -> Embedding -> ChromaDB similarity search (top-k chunks + metadata)
-         -> Prompt (numbered context) -> Gemini -> answer with [Source N] tags
-         -> App maps N back to real filename/page from metadata -> Citations shown
+---
+
+## 7. Installation Instructions
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/nandinilandge79-max/document-data-extraction.git
+   cd document-data-extraction
+   ```
+
+2. **Create and activate a virtual environment (recommended):**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate        # On Linux/macOS
+   # venv\Scripts\activate         # On Windows
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+---
+
+## 8. Environment Variable Configuration
+
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Open `.env` and add your Google Gemini API key:
+   ```env
+   GEMINI_API_KEY=your_actual_api_key_here
+   GEMINI_MODEL=gemini-2.5-flash
+   ```
+3. **Never commit `.env` to GitHub.** It is already excluded in `.gitignore`.
+
+If `GEMINI_API_KEY` is not set (or left as the placeholder), the application automatically runs in **DEMO mode** using local rule-based extraction.
+
+---
+
+## 9. How to Run the Application
+
+### Run Both Sample Extractions (Auto-detects API key or falls back to DEMO mode)
+```bash
+python3 main.py --sample
 ```
 
-**Key concepts**
-- **Chunking** - long pages are cut into overlapping pieces so retrieval is precise and sentences aren't cut off at boundaries.
-- **Embeddings** - lists of numbers capturing meaning; similar meaning = nearby vectors.
-- **Vector database** - ChromaDB stores vectors + text + metadata and finds the nearest vectors quickly.
-- **Retrieval** - the question is embedded with the same model and the top-k closest chunks are fetched.
-- **Citations** - every chunk carries `source` and `page_number` metadata from loading time. The model only writes `[Source N]`; the app looks up N in the retrieved chunks. A made-up number is ignored, so a page can never be fabricated. PyPDF pages are 0-based, so `page_number = page + 1` is applied once, in `document_loader.py`.
-
-## Project structure
+### Force Offline DEMO Mode
+```bash
+python3 main.py --sample --demo
 ```
-RAG_Document_QA/
-├── app.py                  # Streamlit UI
-├── src/
-│   ├── config.py           # settings, paths, .env loading, NOT_FOUND_MESSAGE
-│   ├── exceptions.py       # custom errors + API-error translation + key redaction
-│   ├── document_loader.py  # PDF/TXT -> Documents with source/page metadata
-│   ├── text_splitter.py    # RecursiveCharacterTextSplitter + chunk ids
-│   ├── embedding_manager.py# Gemini embeddings with batching/retries/clean errors
-│   ├── vector_store.py     # ChromaDB: add, search, list, reset, persistence
-│   ├── retriever.py        # top-k retrieval -> RetrievedChunk
-│   ├── qa_chain.py         # strict prompt, Gemini call, citation mapping
-│   └── pipeline.py         # connects every step; used by app.py and tests
-├── tests/                  # offline pytest suite (fake embeddings + fake LLM)
-├── data/  vectorstore/     # uploaded files / ChromaDB (git-ignored)
-├── requirements.txt  .env.example  .gitignore  README.md
+
+### Extract a Custom Resume File
+```bash
+python3 main.py --type resume --input sample_data/sample_resume.txt
 ```
-**Execution flow:** `app.py` -> `RAGPipeline.ingest_file` (loader -> splitter -> embeddings -> vector store) -> `RAGPipeline.ask` (retriever -> qa_chain -> result with citations) -> `app.py` displays answer and sources.
 
-## Installation (Windows + VS Code)
-Open the project folder in VS Code, then a terminal (Ctrl + `):
-```powershell
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
+### Extract a Custom Invoice File with a Custom Output Path
+```bash
+python3 main.py --type invoice --input sample_data/sample_invoice.txt --output output/custom_invoice.json
 ```
-If activation is blocked: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then activate again.
 
-## Environment setup
-1. Create a free key at https://aistudio.google.com/apikey
-2. `copy .env.example .env`
-3. Edit `.env` and set `GOOGLE_API_KEY=your_real_key`
+---
 
-`.env` is git-ignored. Model names are configurable via `GEMINI_LLM_MODEL` / `GEMINI_EMBEDDING_MODEL`; if Google retires one, check https://ai.google.dev/gemini-api/docs/models and update `.env`.
+## 10. Sample Resume Extraction
 
-## Run
-```powershell
-streamlit run app.py
+Input (`sample_data/sample_resume.txt`):
+```text
+Aarav Sharma
+Email: aarav.sharma@example.com
+Phone: +91-9876543210
+...
+TECHNICAL SKILLS
+Python, FastAPI, Pydantic, Google Gemini API, SQL, PostgreSQL, Docker, Git, Scikit-learn, Pandas, Linux
 ```
-Upload files -> **Process Documents** -> type a question -> **Ask Question**.
 
-## Run the tests
-```powershell
+Command:
+```bash
+python3 main.py --type resume --input sample_data/sample_resume.txt --demo
+```
+
+---
+
+## 11. Sample Invoice Extraction
+
+Input (`sample_data/sample_invoice.txt`):
+```text
+TAX INVOICE
+Invoice Number: INV-2026-0418
+Invoice Date: 2026-11-28
+Currency: INR
+...
+Tax Amount (18% GST): INR 8100.00
+Total Amount: INR 53100.00
+```
+
+Command:
+```bash
+python3 main.py --type invoice --input sample_data/sample_invoice.txt --demo
+```
+
+---
+
+## 12. Sample JSON Output
+
+### `output/resume_output.json` (Generated in DEMO mode)
+```json
+{
+  "candidate_name": "Aarav Sharma",
+  "email": "aarav.sharma@example.com",
+  "phone": "+91-9876543210",
+  "education": [
+    {
+      "degree": "B.Tech in Computer Science and Engineering (AI & ML)",
+      "institution": "Pune Institute of Computer Technology",
+      "graduation_year": "2024",
+      "gpa": "8.9/10"
+    }
+  ],
+  "technical_skills": [
+    "Python",
+    "FastAPI",
+    "Pydantic",
+    "Google Gemini API",
+    "SQL",
+    "PostgreSQL",
+    "Docker",
+    "Git",
+    "Scikit-learn",
+    "Pandas",
+    "Linux"
+  ],
+  "work_experience": [
+    {
+      "job_title": "Junior ML Engineer",
+      "company": "TechNova Analytics Pvt. Ltd.",
+      "duration": "Jan 2025 - Present",
+      "responsibilities": [
+        "Built automated document parsing and data validation microservices using Python and Pydantic.",
+        "Integrated LLM-based text classification APIs and reduced manual data entry time."
+      ]
+    }
+  ],
+  "experience_years": 2.5,
+  "extraction_mode": "demo_fallback"
+}
+```
+
+### `output/invoice_output.json` (Generated in DEMO mode)
+```json
+{
+  "invoice_number": "INV-2026-0418",
+  "invoice_date": "2026-11-28",
+  "seller": {
+    "name": "Vertex Cloud Services Pvt. Ltd.",
+    "address": "402 Cyber Park, Baner Road, Pune, Maharashtra 411045",
+    "email": "billing@vertexcloud.example.com",
+    "tax_id": "27AABCV1234F1Z5"
+  },
+  "buyer": {
+    "name": "Horizon AI Labs",
+    "address": "18 Indiranagar 100 Feet Road, Bengaluru, Karnataka 560038",
+    "email": "accounts@horizonai.example.com",
+    "tax_id": "29AADCH5678K1Z2"
+  },
+  "total_amount": 53100.0,
+  "tax_amount": 8100.0,
+  "currency": "INR",
+  "extraction_mode": "demo_fallback"
+}
+```
+
+---
+
+## 13. Testing Instructions
+
+Run the unit and validation test suite using `pytest`:
+```bash
 pytest -v
 ```
-The suite is offline: it uses fake embeddings and a fake LLM, so it needs no API key and checks loading, page numbers, chunking, persistence, retrieval, citations, absent answers, invalid files and API-error handling. Real Gemini calls are not covered by it - verify those manually with your key.
 
-## Example
-**Q:** How long is the warranty period?
-**A:** The warranty lasts 24 months from the date of purchase [Source 1].
-**Sources:** `[Source 1] manual.pdf, page 2` + the excerpt used.
-
-**Q:** Who won the 1998 football World Cup? (not in the document)
-**A:** I could not find this information in the uploaded documents.
-
-## Screenshots
-| Upload & process | Answer with citations |
-|---|---|
-| _(add screenshot)_ | _(add screenshot)_ |
-
-## Limitations
-- Scanned/image-only PDFs have no extractable text (no OCR).
-- Page numbers are physical PDF pages, not printed labels (e.g. roman numerals).
-- Re-uploading a changed file with new chunk settings requires **Reset knowledge base** to re-index; identical files are skipped.
-- Answer quality depends on retrieval; very broad questions may need a higher top-k.
-- Free-tier Gemini quotas can cause rate-limit errors on large documents.
-
-## Future improvements
-OCR support, re-ranking, hybrid (keyword + vector) search, per-document deletion, conversation memory, streaming answers, Docker deployment.
-
-## Upload to GitHub
-```powershell
-git init
-git add .
-git status          # confirm .env is NOT listed
-git commit -m "Initial commit: RAG document QA"
-git branch -M main
-git remote add origin https://github.com/<your-username>/RAG_Document_QA.git
-git push -u origin main
+Or using Python's built-in `unittest` runner:
+```bash
+python3 -m unittest discover -s tests -v
 ```
-Create the empty repository on github.com first. If you ever commit a key by mistake, revoke it in Google AI Studio immediately.
 
-## Author
-Nandini Gopal Landge
-- B.Tech CSE (AI & ML) -
-- nandinilandge79@gmail.com
+The test suite verifies:
+- Valid resume and invoice data models.
+- Rejection of invalid email addresses, blank names, and invalid numeric values.
+- Handling of missing optional fields.
+- Valid JSON file generation from demo extractors.
+
+---
+
+## 14. Limitations
+
+- Accepts plain-text (`.txt`) input directly; PDF or image-based documents require text extraction/OCR beforehand.
+- Offline DEMO fallback mode relies on rule-based patterns and works best with clearly labeled text; arbitrary unstructured layouts require the Google Gemini API.
+- Live Gemini API accuracy depends on prompt clarity, document quality, and an active API key.
+
+---
+
+## 15. Future Improvements
+
+- Add PDF and DOCX text extraction support (e.g., `pypdf` or `python-docx`).
+- Add batch directory processing to extract multiple documents in one run.
+- Build a lightweight web interface (Streamlit or FastAPI) for uploading documents and viewing validated JSON.
+- Add line-item extraction for invoices.
+
+---
+
+## 16. Author
+
+**Nandini gopal Landge**  
+- GitHub: [https://github.com/nandinilandge79-max](https://github.com/nandinilandge79-max)  
+- LinkedIn: [https://www.linkedin.com/in/nandini-landge-58](https://www.linkedin.com/in/nandini-landge-58)
