@@ -127,4 +127,6 @@ git push -u origin main
 Create the empty repository on github.com first. If you ever commit a key by mistake, revoke it in Google AI Studio immediately.
 
 ## Author
-Your Name - B.Tech CSE (AI & ML) - your.email@example.com
+Nandini Gopal Landge
+- B.Tech CSE (AI & ML) -
+- nandinilandge79@gmail.com
